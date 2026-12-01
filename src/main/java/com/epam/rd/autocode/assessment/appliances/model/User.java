@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.assessment.appliances.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -28,6 +29,7 @@ public class User {
 
     @NotBlank(message = "{user.email.is.blank}")
     @Email(message = "{user.email.is.correctly}")
+    @Column(nullable = false, unique = true)
     private String email;
 
     @NotBlank(message = "{user.password.is.correctly}")

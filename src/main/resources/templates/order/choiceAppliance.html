@@ -1,33 +1,67 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <!-- Latest compiled and minified CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:lang="${#locale.language}">
+<head th:replace="~{fragments :: head(#{order.choice.title})}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{menunavy :: navy}"></div>
+<main class="container flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0" th:text="#{order.choice.title}">Add an appliance</h1>
+        <a th:href="@{/orders/{id}/edit(id=${ordersId})}" class="btn btn-outline-secondary">
+            <i class="fa fa-arrow-left"></i> <span th:text="#{order.btn.backToOrder}">Back to order</span>
+        </a>
+    </div>
 
-    <!-- Latest compiled JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <title>Title</title>
-</head>
-<body>
-<header>
-    <div th:insert="~{menunavy::navy}"></div>
-</header>
-<main>
-    <h1 th:text="#{appliance.header.list}">Appliances list</h1>
+    <div th:if="${rowError}" class="alert alert-danger">
+        <i class="fa fa-exclamation-triangle"></i> <span th:text="#{order.choice.error}">Check the quantity and price.</span>
+        <ul class="mb-0 mt-1" th:if="${#fields.hasErrors('${row.*}')}">
+            <li th:each="err : ${#fields.errors('${row.*}')}" th:text="${err}">error</li>
+        </ul>
+    </div>
 
-    <th:block th:each="appliance: ${appliances}">
-        <form class="store-form" th:action="@{add-into-order}" method="post">
-            <input type="hidden" th:value="${ordersId}" th:name="ordersId">
-            <input type="hidden" th:value="${appliance.id}" th:name="applianceId">
-            <span th:text="${appliance.name}" />
-            <input th:name="numbers" placeholder="Numbers"/>
-            <input th:name="price" th:value="${appliance.price}"/>
-            <input type="submit" value="Add">
-        </form>
-    </th:block>
-    <a th:href="@{/orders}" class="btn btn-primary">To orders</a>
+    <div class="table-responsive bg-white rounded shadow-sm">
+        <table class="table align-middle mb-0">
+            <thead class="table-dark">
+            <tr>
+                <th th:text="#{object.appliance.name}">Name</th>
+                <th th:text="#{object.appliance.manufacturer}">Manufacturer</th>
+                <th class="text-end" th:text="#{order.choice.catalogPrice}">Price</th>
+                <th th:text="#{order.choice.quantity}">Quantity</th>
+                <th sec:authorize="hasAnyRole('ADMIN', 'EMPLOYEE')" th:text="#{order.choice.price}">Custom price</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="appliance : ${appliances}">
+                <td>
+                    <div class="fw-semibold" th:text="${appliance.name}">Claw</div>
+                    <div class="small text-muted" th:text="${appliance.description}">Description</div>
+                </td>
+                <td th:text="${appliance.manufacturer.name}">Samsung</td>
+                <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(appliance.price, 1, 2)}">249.99</td>
+                <td style="max-width: 110px">
+                    <input type="number" name="numbers" min="1" max="1000" value="1" class="form-control form-control-sm"
+                           th:attr="form='add-' + ${appliance.id}" th:placeholder="#{order.choice.quantity}">
+                </td>
+                <td sec:authorize="hasAnyRole('ADMIN', 'EMPLOYEE')" style="max-width: 140px">
+                    <input type="text" inputmode="decimal" name="price" class="form-control form-control-sm"
+                           th:value="${appliance.price}" th:attr="form='add-' + ${appliance.id}">
+                </td>
+                <td class="text-end">
+                    <!-- quantity/price inputs are in other cells, they join this form via form="add-id" -->
+                    <form th:id="'add-' + ${appliance.id}" th:action="@{/orders/{id}/add-into-order(id=${ordersId})}" method="post" class="d-inline">
+                        <input type="hidden" name="ordersId" th:value="${ordersId}">
+                        <input type="hidden" name="applianceId" th:value="${appliance.id}">
+                        <button type="submit" class="btn btn-sm btn-primary">
+                            <i class="fa fa-cart-plus"></i> <span th:text="#{btn.add}">Add</span>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
 </main>
-<div th:insert="~{footer::footer}"></div>
+<footer th:replace="~{footer :: footer}"></footer>
 </body>
 </html>

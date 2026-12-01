@@ -5,4 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ApplianceInOrderRepository extends JpaRepository<OrderRow, Long> {
 
+    boolean existsByApplianceId(Long applianceId);
 }

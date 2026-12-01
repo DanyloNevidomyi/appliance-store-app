@@ -1,8 +1,9 @@
-INSERT INTO client (name, email, password, card) VALUES ('Mercury','mercury@gmail.com','111','5326-1111');
-INSERT INTO client (name, email, password, card) VALUES ('Venus','venus@gmail.com','222','5326-2222');
-INSERT INTO client (name, email, password, card) VALUES ('Earth','earth@gmail.com','333','5326-3333');
-INSERT INTO client (name, email, password, card) VALUES ('Mars','IamGod@gmail.com','444','5326-4444');
-INSERT INTO client (name, email, password, card) VALUES ('Jupiter','jupiter@gmail.com','55555','5326-5555');
-INSERT INTO client (name, email, password, card) VALUES ('Saturn','saturn@gmail.com','666','5326-6666');
-INSERT INTO client (name, email, password, card) VALUES ('Uranus','uranus@gmail.com','777','5326-7777');
-INSERT INTO client (name, email, password, card) VALUES ('Neptune','neptune@gmail.com','888','5326-8888');
+-- password for all clients: Client123!
+MERGE INTO client (name, email, password, card) KEY (email) VALUES ('Mercury', 'mercury@gmail.com', '$2a$10$z3dGjsziYBf2qFx8f0Vplu6TQeUohGqSXVcNXLum.vhIMqaP8.xJS', '5326-1111');
+MERGE INTO client (name, email, password, card) KEY (email) VALUES ('Venus', 'venus@gmail.com', '$2a$10$z3dGjsziYBf2qFx8f0Vplu6TQeUohGqSXVcNXLum.vhIMqaP8.xJS', '5326-2222');
+MERGE INTO client (name, email, password, card) KEY (email) VALUES ('Earth', 'earth@gmail.com', '$2a$10$z3dGjsziYBf2qFx8f0Vplu6TQeUohGqSXVcNXLum.vhIMqaP8.xJS', '5326-3333');
+MERGE INTO client (name, email, password, card) KEY (email) VALUES ('Mars', 'iamgod@gmail.com', '$2a$10$z3dGjsziYBf2qFx8f0Vplu6TQeUohGqSXVcNXLum.vhIMqaP8.xJS', '5326-4444');
+MERGE INTO client (name, email, password, card) KEY (email) VALUES ('Jupiter', 'jupiter@gmail.com', '$2a$10$z3dGjsziYBf2qFx8f0Vplu6TQeUohGqSXVcNXLum.vhIMqaP8.xJS', '5326-5555');
+MERGE INTO client (name, email, password, card) KEY (email) VALUES ('Saturn', 'saturn@gmail.com', '$2a$10$z3dGjsziYBf2qFx8f0Vplu6TQeUohGqSXVcNXLum.vhIMqaP8.xJS', '5326-6666');
+MERGE INTO client (name, email, password, card) KEY (email) VALUES ('Uranus', 'uranus@gmail.com', '$2a$10$z3dGjsziYBf2qFx8f0Vplu6TQeUohGqSXVcNXLum.vhIMqaP8.xJS', '5326-7777');
+MERGE INTO client (name, email, password, card) KEY (email) VALUES ('Neptune', 'neptune@gmail.com', '$2a$10$z3dGjsziYBf2qFx8f0Vplu6TQeUohGqSXVcNXLum.vhIMqaP8.xJS', '5326-8888');

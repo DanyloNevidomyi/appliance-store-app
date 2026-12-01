@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments :: head(#{error.title})}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{menunavy :: navy}"></div>
+<main class="container flex-grow-1" style="max-width: 720px">
+    <div class="card shadow-sm border-danger-subtle">
+        <div class="card-body p-4 text-center">
+            <div class="display-3 text-danger fw-bold" th:text="${status}">500</div>
+            <h1 class="h4 mb-3" th:switch="${status}">
+                <span th:case="400" th:text="#{error.400}">Bad request</span>
+                <span th:case="403" th:text="#{error.403}">Access denied</span>
+                <span th:case="404" th:text="#{error.404}">Not found</span>
+                <span th:case="405" th:text="#{error.405}">Not allowed</span>
+                <span th:case="409" th:text="#{error.409}">Conflict</span>
+                <span th:case="*" th:text="#{error.500}">Something went wrong</span>
+            </h1>
+            <p class="lead" th:if="${message != null and !#strings.isEmpty(message)}" th:text="${message}">Details</p>
+            <div class="d-flex justify-content-center gap-2 mt-3">
+                <a href="javascript:history.back()" class="btn btn-outline-secondary" th:text="#{btn.back}">Back</a>
+                <a th:href="@{/}" class="btn btn-primary" th:text="#{error.home}">Home</a>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{footer :: footer}"></footer>
+</body>
+</html>

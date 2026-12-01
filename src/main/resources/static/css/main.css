@@ -1,12 +1,25 @@
-.icon{
-    line-height:20px;
-    height:20px;
-    width:20px;
-    border-radius:50%;
-    position:absolute;
-    background-color:#33BF61;
-    border:2px solid #33BF61;
-    font-size:16px;
-    color:#ffffff;
-    text-align:center;
+body {
+    background-color: #f6f8fb;
+}
+
+main {
+    padding-bottom: 2rem;
+}
+
+.table thead th a {
+    white-space: nowrap;
+}
+
+.card-link-tile {
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.card-link-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08);
+}
+
+.form-hint {
+    font-size: .85rem;
+    color: #6c757d;
 }

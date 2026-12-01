@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | ' + #{shop.name}">Appliance Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link th:href="@{/css/main.css}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
+</head>
+<body>
+
+<div th:fragment="rowActions(editUrl, deleteUrl)" class="d-inline-flex gap-1">
+    <a th:href="${editUrl}" class="btn btn-sm btn-outline-primary">
+        <i class="fa fa-pencil"></i> <span th:text="#{btn.edit}">Edit</span>
+    </a>
+    <form th:action="${deleteUrl}" method="post" class="d-inline">
+        <button type="submit" class="btn btn-sm btn-outline-danger">
+            <i class="fa fa-trash"></i> <span th:text="#{btn.delete}">Delete</span>
+        </button>
+    </form>
+</div>
+
+<div th:fragment="formButtons(cancelUrl)" class="d-flex gap-2 mt-2">
+    <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> <span th:text="#{btn.save}">Save</span></button>
+    <a th:href="${cancelUrl}" class="btn btn-outline-secondary" th:text="#{btn.cancel}">Cancel</a>
+</div>
+
+<th th:fragment="applianceSort(field, label)">
+    <a class="link-light text-decoration-none"
+       th:href="@{/appliances(keyword=${keyword}, size=${size}, sort=${field}, dir=${sort == field ? reverseDir : 'asc'})}">
+        <span th:text="${label}">Column</span>
+        <i th:if="${sort == field}" th:class="${dir == 'asc'} ? 'fa fa-sort-asc' : 'fa fa-sort-desc'"></i>
+        <i th:unless="${sort == field}" class="fa fa-sort text-secondary"></i>
+    </a>
+</th>
+
+</body>
+</html>

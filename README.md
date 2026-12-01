@@ -62,3 +62,25 @@ Your application must implement next layers:
 * If you do not have enough time to implement all the requirements, you can choose to implement only part of the functionality. For example, you can focus on add, delete, and update for employees and not implement them for clients.
 
 Good luck.
+---
+
+## Implementation notes (final project)
+
+### Run
+* `mvn spring-boot:run` (or the green Run button in IntelliJ) - starts with the **test** profile:
+  in-memory H2, seed data loaded from the SQL scripts, H2 console at `/h2-console`
+  (JDBC URL `jdbc:h2:mem:store`, user `sa`, password `password`).
+* Production profile: `-Dspring.profiles.active=prod` - file-based H2 in `./data`, logs in `./logs`.
+* Tests and coverage: `mvn test` - coverage report in `target/site/jacoco/index.html`.
+
+### Accounts
+| Login | Password | Role | Authentication |
+|---|---|---|---|
+| `admin` | `Admin123!` | ADMIN | in-memory |
+| `phobos@gmail.com` (and other employees) | `Employee123!` | EMPLOYEE | database |
+| `mercury@gmail.com` (and other clients) | `Client123!` | CLIENT | database |
+
+### Layers and packages
+`controller` -> `service` (interfaces) / `service.impl` -> `repository` -> `model`, with
+`dto` + `mapper` between web and persistence, plus `config`, `security`, `validation`,
+`exception` and `aspect` (AOP logging).

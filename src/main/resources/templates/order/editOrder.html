@@ -1,48 +1,75 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <!-- Latest compiled and minified CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Latest compiled JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <title>Manufacturers list</title>
-</head>
-<body>
-<div th:insert="~{menunavy::navy}"></div>
-<h1>Edit order</h1>
-
-<div th:object="${order}">
-    <p><span th:text="#{object.order.id}"></span> <input type="text" th:field="*{id}" disabled/></p>
-    <p><span th:text="#{object.order.client}"></span> <input type="text" th:field="*{client.name}" disabled/></p>
-    <p><span th:text="#{object.order.employee}"></span> <input type="text" th:field="*{employee.name}" disabled/></p>
-    <table class="table table-hover">
-        <thead>
-        <tr class="table-dark">
-            <th th:text="id"></th>
-            <th th:text="Appliance"></th>
-            <th th:text="Number"></th>
-            <th th:text="Price"></th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="row: ${rows}">
-            <td th:text="${row.id}"/>
-            <td th:text="${row.appliance.name}"/>
-            <td th:text="${row.number}"/>
-            <td th:text="${row.amount}"/>
-        </tr>
-        </tbody>
-    </table>
-    <div>
-        <a th:href="@{choice-appliance}">Add
-            <i class="fa fa-plus-square-o"></i>
-        </a>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments :: head(#{orders.title.edit(${order.id})})}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{menunavy :: navy}"></div>
+<main class="container flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0" th:text="#{orders.title.edit(${order.id})}">Order #1</h1>
+        <a th:href="@{/orders}" class="btn btn-outline-secondary"><i class="fa fa-arrow-left"></i> <span th:text="#{order.btn.backToList}">Back to orders</span></a>
     </div>
-</div>
 
+    <div class="card shadow-sm mb-3">
+        <div class="card-body row g-3">
+            <div class="col-sm-6 col-lg-3">
+                <div class="text-muted small" th:text="#{object.order.client}">Client</div>
+                <div class="fw-semibold" th:text="${order.client.name}">Mercury</div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="text-muted small" th:text="#{object.order.employee}">Employee</div>
+                <div class="fw-semibold" th:text="${order.employee.name}">Phobos</div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="text-muted small" th:text="#{object.order.status}">Status</div>
+                <span th:if="${order.approved}" class="badge bg-success" th:text="#{order.status.approved}">Approved</span>
+                <span th:unless="${order.approved}" class="badge bg-warning text-dark" th:text="#{order.status.pending}">Pending</span>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="text-muted small" th:text="#{object.order.amount}">Total</div>
+                <div class="fs-5 fw-bold" th:text="${#numbers.formatDecimal(order.amount, 1, 2)}">0.00</div>
+            </div>
+        </div>
+    </div>
 
-<div th:insert="~{footer::footer}"></div>
+    <div th:if="${order.approved}" class="alert alert-info"><i class="fa fa-lock"></i> <span th:text="#{order.locked}">Approved orders are locked.</span></div>
+
+    <div class="table-responsive bg-white rounded shadow-sm mb-3">
+        <table class="table align-middle mb-0">
+            <thead class="table-dark">
+            <tr>
+                <th th:text="#{object.orderRow.appliance}">Appliance</th>
+                <th class="text-end" th:text="#{object.orderRow.number}">Quantity</th>
+                <th class="text-end" th:text="#{object.orderRow.price}">Unit price</th>
+                <th class="text-end" th:text="#{object.orderRow.total}">Total</th>
+                <th th:unless="${order.approved}" class="text-end" th:text="#{table.actions}">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${rows}">
+                <td>
+                    <div class="fw-semibold" th:text="${row.appliance.name}">Claw</div>
+                    <div class="small text-muted" th:text="${row.appliance.manufacturer.name} + ' ' + ${row.appliance.model}">Samsung CL-600</div>
+                </td>
+                <td class="text-end" th:text="${row.number}">1</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(row.amount, 1, 2)}">249.99</td>
+                <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(row.total, 1, 2)}">249.99</td>
+                <td th:unless="${order.approved}" class="text-end">
+                    <form th:action="@{/orders/{id}/rows/{rowId}/delete(id=${order.id}, rowId=${row.id})}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-times"></i> <span th:text="#{btn.remove}">Remove</span></button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(rows)}">
+                <td colspan="5" class="text-center text-muted" th:text="#{order.rows.empty}">No appliances in this order yet</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <a th:unless="${order.approved}" th:href="@{/orders/{id}/choice-appliance(id=${order.id})}" class="btn btn-primary">
+        <i class="fa fa-plus-square-o"></i> <span th:text="#{order.btn.addAppliance}">Add appliance</span>
+    </a>
+</main>
+<footer th:replace="~{footer :: footer}"></footer>
 </body>
 </html>

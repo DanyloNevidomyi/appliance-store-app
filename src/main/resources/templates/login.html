@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments :: head(#{login.title})}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{menunavy :: navy}"></div>
+<main class="container flex-grow-1" style="max-width: 440px">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-3" th:text="#{login.title}">Sign in</h1>
+
+            <div th:if="${param.error}" class="alert alert-danger py-2" th:text="#{login.error}">Invalid credentials</div>
+            <div th:if="${param.logout}" class="alert alert-info py-2" th:text="#{login.logout}">Logged out</div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label for="username" class="form-label" th:text="#{login.username}">Email or username</label>
+                    <input type="text" id="username" name="username" class="form-control" autocomplete="username" autofocus required>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label" th:text="#{login.password}">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><i class="fa fa-sign-in"></i> <span th:text="#{login.submit}">Sign in</span></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- test profile only -->
+    <div class="card mt-3" th:if="${@environment.matchesProfiles('test')}">
+        <div class="card-body small">
+            <h2 class="h6" th:text="#{login.demo.title}">Demo accounts</h2>
+            <ul class="mb-0 ps-3">
+                <li><code>admin</code> / <code>Admin123!</code> &mdash; <span th:text="#{login.demo.admin}">in-memory administrator</span></li>
+                <li><code>phobos@gmail.com</code> / <code>Employee123!</code> &mdash; <span th:text="#{login.demo.employee}">employee from the database</span></li>
+                <li><code>mercury@gmail.com</code> / <code>Client123!</code> &mdash; <span th:text="#{login.demo.client}">client from the database</span></li>
+            </ul>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{footer :: footer}"></footer>
+</body>
+</html>

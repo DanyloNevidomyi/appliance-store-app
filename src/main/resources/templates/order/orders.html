@@ -1,77 +1,65 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <!-- Latest compiled and minified CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Latest compiled JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link th:href="@{/styles/css/main.css}" rel="stylesheet"/>
-    <title>Title</title>
-</head>
-<body>
-<header>
-    <div th:insert="~{menunavy::navy}"></div>
-</header>
-<main>
-    <h1 th:text="#{orders.header.list}">Orders list</h1>
-    <table class="table table-hover">
-        <thead>
-        <tr class="table-dark">
-            <th>ID</th>
-            <th>Client</th>
-            <th>Employee</th>
-            <th>Approved</th>
-            <th>Amount</th>
-            <th>Operation</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="order: ${orders}">
-            <td><span class="float-end" th:text="${order.id}"/></td>
-            <td><span class="float-end" th:text="${order.client}"/></td>
-            <td><span class="float-end" th:text="${order.employee}"/></td>
-            <td>
-                <div th:if="${order.approved}">
-                    <a th:href="@{orders/}+${order.id}+@{/unapproved}">
-                      <span class="icon">
-                        <i class="fa fa-check"></i>
-                      </span>
-
-                    </a>
-                </div>
-                <!-- ELSE -->
-                <div th:unless="${order.approved}">
-                    <a th:href="@{orders/}+${order.id}+@{/approved}">
-                    <span class="icon">
-                          <i class="fa fa-minus"></i>
-                    </span>
-
-                    </a>
-                </div>
-            </td>
-            <td><span class="float-end" th:text="${order.getAmount}"/></td>
-            <td>
-                <div>
-                    <a th:href="@{orders/}+${order.id}+@{/delete}">
-                        <i class="fa fa-times"></i>
-                    </a>
-                </div>
-                <div>
-                    <a th:href="@{orders/}+${order.id}+@{/edit}">
-                        <i class="fa fa-edit"></i>
-                    </a>
-                </div>
-
-            </td>
-        </tr>
-        </tbody>
-    </table>
-    <a th:href="@{orders/add}" class="btn btn-primary" th:text="#{orders.btn.new}"></a>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:lang="${#locale.language}">
+<head th:replace="~{fragments :: head(#{orders.header.list})}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{menunavy :: navy}"></div>
+<main class="container flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0" th:text="#{orders.header.list}">Orders</h1>
+        <a th:href="@{/orders/add}" class="btn btn-primary"><i class="fa fa-plus"></i> <span th:text="#{orders.btn.new}">New order</span></a>
+    </div>
+    <div class="table-responsive bg-white rounded shadow-sm">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+            <tr>
+                <th th:text="#{object.order.id}">ID</th>
+                <th th:text="#{object.order.client}">Client</th>
+                <th th:text="#{object.order.employee}">Employee</th>
+                <th th:text="#{object.order.status}">Status</th>
+                <th class="text-end" th:text="#{object.order.amount}">Amount</th>
+                <th class="text-end" th:text="#{table.actions}">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${orders}">
+                <td th:text="${order.id}">1</td>
+                <td>
+                    <div th:text="${order.client.name}">Mercury</div>
+                    <div class="small text-muted" th:text="${order.client.email}">mercury@gmail.com</div>
+                </td>
+                <td th:text="${order.employee.name}">Phobos</td>
+                <td>
+                    <span th:if="${order.approved}" class="badge bg-success"><i class="fa fa-check"></i> <span th:text="#{order.status.approved}">Approved</span></span>
+                    <span th:unless="${order.approved}" class="badge bg-warning text-dark"><i class="fa fa-clock-o"></i> <span th:text="#{order.status.pending}">Pending</span></span>
+                </td>
+                <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(order.amount, 1, 2)}">0.00</td>
+                <td class="text-end">
+                    <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                        <a th:href="@{/orders/{id}/edit(id=${order.id})}" class="btn btn-sm btn-outline-primary">
+                            <i class="fa fa-folder-open"></i> <span th:text="#{btn.open}">Open</span>
+                        </a>
+                        <form sec:authorize="hasAnyRole('ADMIN', 'EMPLOYEE')" th:unless="${order.approved}"
+                              th:action="@{/orders/{id}/approved(id=${order.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success"><i class="fa fa-check"></i> <span th:text="#{order.btn.approve}">Approve</span></button>
+                        </form>
+                        <form sec:authorize="hasAnyRole('ADMIN', 'EMPLOYEE')" th:if="${order.approved}"
+                              th:action="@{/orders/{id}/unapproved(id=${order.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-warning"><i class="fa fa-undo"></i> <span th:text="#{order.btn.unapprove}">Unapprove</span></button>
+                        </form>
+                        <form th:unless="${order.approved}" th:action="@{/orders/{id}/delete(id=${order.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"></i> <span th:text="#{btn.delete}">Delete</span></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(orders)}">
+                <td colspan="6" class="text-center text-muted" th:text="#{table.empty}">No orders yet</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
 </main>
-<div th:insert="~{footer::footer}"></div>
+<footer th:replace="~{footer :: footer}"></footer>
 </body>
 </html>

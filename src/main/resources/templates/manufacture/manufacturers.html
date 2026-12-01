@@ -1,33 +1,40 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <!-- Latest compiled and minified CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Latest compiled JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <title>Manufacturers list</title>
-</head>
-<body>
-<div th:insert="~{menunavy::navy}"></div>
-<h1 th:text="#{manufacturer.header.list}"></h1>
-<table class="table table-hover">
-    <thead>
-    <tr class="table-dark">
-        <th th:text="#{object.manufacturer.id}">ID</th>
-        <th th:text="#{object.manufacturer.name}">Name</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="manufacturer: ${manufacturers}">
-        <td th:text="${manufacturer.id}"/>
-        <td th:text="${manufacturer.name}"/>
-    </tr>
-
-    </tbody>
-</table>
-<a th:href="@{manufacturers/add}" class="btn btn-primary" th:text="#{manufacturer.btn.new}"></a>
-<div th:insert="~{footer::footer}"></div>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:lang="${#locale.language}">
+<head th:replace="~{fragments :: head(#{manufacturer.header.list})}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{menunavy :: navy}"></div>
+<main class="container flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0" th:text="#{manufacturer.header.list}">Manufacturers</h1>
+        <a sec:authorize="hasAnyRole('ADMIN', 'EMPLOYEE')" th:href="@{/manufacturers/add}" class="btn btn-primary">
+            <i class="fa fa-plus"></i> <span th:text="#{manufacturer.btn.new}">New manufacturer</span>
+        </a>
+    </div>
+    <div class="table-responsive bg-white rounded shadow-sm">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+            <tr>
+                <th th:text="#{object.manufacturer.id}">ID</th>
+                <th th:text="#{object.manufacturer.name}">Name</th>
+                <th sec:authorize="hasAnyRole('ADMIN', 'EMPLOYEE')" class="text-end" th:text="#{table.actions}">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="manufacturer : ${manufacturers}">
+                <td th:text="${manufacturer.id}">1</td>
+                <td th:text="${manufacturer.name}">Samsung</td>
+                <td sec:authorize="hasAnyRole('ADMIN', 'EMPLOYEE')" class="text-end">
+                    <div th:replace="~{fragments :: rowActions(@{/manufacturers/{id}/edit(id=${manufacturer.id})}, @{/manufacturers/{id}/delete(id=${manufacturer.id})})}"></div>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(manufacturers)}">
+                <td colspan="3" class="text-center text-muted" th:text="#{table.empty}">Nothing here yet</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{footer :: footer}"></footer>
 </body>
 </html>

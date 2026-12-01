@@ -26,7 +26,7 @@ public class Orders {
     @ManyToOne
     private Client client;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "order_id")
     private Set<OrderRow> orderRowSet;
 

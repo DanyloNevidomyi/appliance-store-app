@@ -1,7 +1,8 @@
-INSERT INTO manufacturer (name) VALUES ('Samsung');
-INSERT INTO manufacturer (name) VALUES ('Dell');
-INSERT INTO manufacturer (name) VALUES ('HP');
-INSERT INTO manufacturer (name) VALUES ('Apple');
-INSERT INTO manufacturer (name) VALUES ('Lenovo');
-INSERT INTO manufacturer (name) VALUES ('Acer');
-INSERT INTO manufacturer (name) VALUES ('AMD');
+-- MERGE not INSERT, so the prod file db does not get duplicates on every restart
+MERGE INTO manufacturer (name) KEY (name) VALUES ('Samsung');
+MERGE INTO manufacturer (name) KEY (name) VALUES ('Dell');
+MERGE INTO manufacturer (name) KEY (name) VALUES ('HP');
+MERGE INTO manufacturer (name) KEY (name) VALUES ('Apple');
+MERGE INTO manufacturer (name) KEY (name) VALUES ('Lenovo');
+MERGE INTO manufacturer (name) KEY (name) VALUES ('Acer');
+MERGE INTO manufacturer (name) KEY (name) VALUES ('AMD');
